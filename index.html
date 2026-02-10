@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>M-T Management Pro (Online)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { 
+            --primary: #6366f1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f1f5f9;
+            --border-color: #00ff00;
+        }
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Hind Siliguri', sans-serif; 
+            background: #111; margin: 0; display: flex;
+            justify-content: center; height: 100vh; overflow: hidden; 
+        }
+        .mobile-container {
+            width: 100%; max-width: 450px; background: #e5e7eb;
+            height: 100%; border: 2px solid var(--border-color);
+            position: relative; box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            display: flex; flex-direction: column;
+        }
+        .hidden { display: none !important; }
+        .scroll-content { flex: 1; overflow-y: auto; padding: 10px; padding-bottom: 20px; background: #f8fafc; }
+        
+        /* Auth */
+        .auth-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 20px; }
+        .auth-box { width: 90%; background: white; border-radius: 20px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .app-input { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #e2e8f0; border-radius: 8px; background: #fff; margin-bottom: 10px; }
+        .action-btn { width: 100%; padding: 12px; font-size: 16px; font-weight: 700; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 5px; }
+
+        /* Headers */
+        .admin-header { background: #111; padding: 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--border-color); box-shadow: 0 4px 10px rgba(0,0,0,0.3); flex-shrink: 0; z-index: 100; }
+        .admin-avatar-box { width: 45px; height: 45px; border-radius: 50%; overflow: hidden; border: 2px solid #00ff00; position: relative; }
+        .admin-avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+        .admin-title { font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 900; background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff); background-size: 400% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: rainbow 5s linear infinite; }
+        @keyframes rainbow { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+        .logout-btn-styled { background: linear-gradient(to bottom, #ef4444, #b91c1c); color: white; border: 2px solid white; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+        .user-header { background: linear-gradient(to right, #6366f1, #8b5cf6); padding: 15px; display: flex; align-items: center; justify-content: space-between; color: white; flex-shrink: 0; }
+        .user-avatar { width: 50px; height: 50px; border-radius: 50%; background: #ccc; border: 3px solid white; margin-right: 10px; overflow: hidden; }
+
+        /* Stats */
+        .stats-circle-row { display: flex; justify-content: space-between; padding: 15px 10px; background: #eee; gap: 10px; }
+        .stat-circle { width: 100px; height: 100px; border-radius: 50%; background: #222; border: 3px solid; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; transition: transform 0.2s; }
+        .stat-circle:active { transform: scale(0.95); }
+        .st-lbl { font-size: 11px; opacity: 0.8; font-weight: bold; margin-bottom: 2px; }
+        .st-val { font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: bold; }
+
+        /* Clock */
+        .big-clock-container { background: #111; color: #00ff00; border: 3px solid #00ff00; border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 20px; box-shadow: 0 0 15px rgba(0, 255, 0, 0.3); font-family: 'Orbitron', sans-serif; position: relative; overflow: hidden; }
+        .big-clock-container::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(rgba(255,255,255,0.1), transparent); transform: rotate(45deg); pointer-events: none; }
+        .b-time { font-size: 42px; font-weight: 900; letter-spacing: 2px; line-height: 1;}
+        .b-date { font-size: 16px; color: #ccc; margin-top: 10px; font-family: 'Hind Siliguri', sans-serif; font-weight: 600;}
+
+        /* Grid & Sections */
+        .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 5px; }
+        .menu-item { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; cursor: pointer; color: white; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.2); padding: 5px; width: 100%; }
+        .menu-icon { font-size: 24px; margin-bottom: 8px; }
+        .menu-text { font-size: 12px; font-weight: 700; line-height: 1.2; }
+        
+        .bg-green { background: #16a34a; } .bg-pink { background: #db2777; } .bg-slate { background: #475569; }
+        .bg-purple { background: #7c3aed; } .bg-blue { background: #2563eb; } .bg-blue-dark { background: #1e3a8a; }
+        .bg-teal { background: #0d9488; } .bg-black { background: #333; } .bg-red { background: #dc2626; } .bg-orange { background: #ea580c; }
+
+        .section-container { background: #f1f5f9; flex: 1; padding: 15px; display: flex; flex-direction: column; overflow-y: auto; }
+        .sec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .back-btn { background: #ff3333; color: white; border: none; padding: 8px 15px; border-radius: 50px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .card { background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        
+        .worker-select-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 150px; overflow-y: auto;}
+        .w-chip { background: #eee; padding: 8px 2px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid #ddd; }
+        .w-chip.selected { background: #333; color: white; border-color: black; }
+        
+        .data-table { width: 100%; border-collapse: collapse; font-size: 12px; background: white; margin-top: 10px;}
+        .data-table th { background: #eee; padding: 8px; text-align: center; border: 1px solid #ddd; }
+        .data-table td { padding: 8px; border: 1px solid #ddd; text-align: center; }
+        .del-btn { background: #fee2e2; color: red; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+
+        /* Bottom & Chat */
+        .bottom-bar { background: #111; padding: 10px 15px; display: flex; align-items: center; justify-content: center; border-top: 4px solid var(--primary); flex-shrink: 0; z-index: 50; }
+        .support-btn { width: 100%; background: linear-gradient(45deg, #25D366, #128C7E); color: white; border: none; padding: 12px; border-radius: 10px; font-size: 18px; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+        
+        .user-stats-layout { padding: 5px; display: flex; flex-direction: column; gap: 5px; }
+        .stat-box-big { background: linear-gradient(135deg, #ef4444, #b91c1c); padding: 15px; border-radius: 10px; text-align: center; color: white; }
+        .stat-row-split { display: flex; gap: 5px; }
+        .stat-box-small { flex: 1; background: #333; padding: 10px; border-radius: 10px; text-align: center; color: white; }
+        .u-val { font-size: 20px; font-weight: bold; display: block; margin-top: 5px; }
+        
+        .chat-container { display: flex; flex-direction: column; height: 100%; background: #eee; }
+        .chat-body { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .msg-bubble { max-width: 75%; padding: 8px 12px; border-radius: 15px; font-size: 14px; word-wrap: break-word;}
+        .msg-in { align-self: flex-start; background: white; border: 1px solid #ddd; border-bottom-left-radius: 2px; }
+        .msg-out { align-self: flex-end; background: #00b894; color: white; border-bottom-right-radius: 2px; }
+        .msg-meta { font-size: 10px; opacity: 0.7; margin-top: 4px; display: block; text-align: right; }
+        .chat-footer { padding: 10px; background: white; border-top: 1px solid #ddd; display: flex; gap: 5px; }
+        .chat-input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
+        .chat-send { background: #00b894; color: white; border: none; padding: 0 20px; border-radius: 20px; cursor: pointer; }
+        
+        #loadingOverlay { position:absolute; inset:0; background:rgba(0,0,0,0.8); z-index:9999; display:flex; justify-content:center; align-items:center; color:#00ff00; font-family:'Orbitron'; font-size:20px; }
+    </style>
+</head>
+<body>
+
+<div class="mobile-container">
+    <div id="loadingOverlay">CONNECTING DB...</div>
+
+    <div id="authPage" class="auth-container">
+        <div style="text-align: center; color: white; margin-bottom: 30px;">
+            <h1 style="margin: 0; font-size: 28px; font-family: 'Orbitron';">M-T MANAGEMENT</h1>
+            <p style="margin: 5px; opacity: 0.8;">ONLINE VERSION</p>
+        </div>
+        <div id="loginForm" class="auth-box">
+            <h2 style="text-align: center; margin-top: 0; color: var(--dark);">লগইন করুন</h2>
+            <input type="number" id="lMob" class="app-input" placeholder="মোবাইল নম্বর">
+            <input type="password" id="lPass" class="app-input" placeholder="পাসওয়ার্ড">
+            <button class="action-btn" style="background: var(--dark);" onclick="window.handleLogin()">প্রবেশ করুন</button>
+            <p onclick="window.toggleForm('reg')" style="text-align:center; color: var(--primary); margin-top: 20px; cursor: pointer; font-weight: 600;">নতুন অ্যাকাউন্ট খুলুন</p>
+        </div>
+        <div id="regForm" class="auth-box hidden">
+            <h2 style="text-align: center; margin-top: 0; color: var(--success);">রেজিস্ট্রেশন</h2>
+            <input type="text" id="rName" class="app-input" placeholder="নাম">
+            <input type="number" id="rMob" class="app-input" placeholder="মোবাইল নম্বর">
+            <input type="password" id="rPass" class="app-input" placeholder="পাসওয়ার্ড">
+            <button class="action-btn" style="background: var(--success);" onclick="window.handleReg()">আবেদন জমা দিন</button>
+            <p onclick="window.toggleForm('login')" style="text-align:center; color: #64748b; margin-top: 20px; cursor: pointer;">লগইন পেজে যান</p>
+        </div>
+    </div>
+
+    <div id="adminPanel" class="hidden" style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+        <div class="admin-header">
+            <div class="admin-avatar-box"><img id="adminProfileImg" src="https://cdn-icons-png.flaticon.com/512/295/295128.png"></div>
+            <div class="admin-title">ADMIN</div>
+            <button class="logout-btn-styled" onclick="window.confirmLogout()"><i class="fas fa-power-off"></i> LOGOUT</button>
+        </div>
+
+        <div class="scroll-content">
+            <div class="stats-circle-row">
+                <div class="stat-circle" style="border-color: #10b981;"><span class="st-lbl">মোট কাজ</span><span class="st-val" id="admTotWork">0</span></div>
+                <div class="stat-circle" style="border-color: #f59e0b;"><span class="st-lbl">মোট নেওয়া</span><span class="st-val" id="admTotTaken">0</span></div>
+                <div class="stat-circle" style="border-color: #ef4444;"><span class="st-lbl">পাওনা</span><span class="st-val" id="admTotDue">0</span></div>
+            </div>
+            <div id="adminDashGrid" class="menu-grid">
+                <div class="menu-item bg-green" onclick="window.navTo('secProduction')"><div class="menu-icon">🏭</div><div class="menu-text" id="lbl_secProduction">প্রোডাকশন</div></div>
+                <div class="menu-item bg-pink" onclick="window.navTo('secWork')"><div class="menu-icon">💰</div><div class="menu-text" id="lbl_secWork">কাজ</div></div>
+                <div class="menu-item bg-slate" onclick="window.navTo('secNasta')"><div class="menu-icon">🍵</div><div class="menu-text" id="lbl_secNasta">নাস্তা</div></div>
+                <div class="menu-item bg-purple" onclick="window.navTo('secLoan')"><div class="menu-icon">💸</div><div class="menu-text" id="lbl_secLoan">পেমেন্ট/লোন</div></div>
+                <div class="menu-item bg-orange" onclick="window.navTo('secCompany')"><div class="menu-icon">🏢</div><div class="menu-text" id="lbl_secCompany">কোম্পানি রিপোর্ট</div></div>
+                <div class="menu-item bg-blue-dark" onclick="window.navTo('secResult')"><div class="menu-icon">💵</div><div class="menu-text">চূড়ান্ত ব্যালেন্স</div></div>
+                <div class="menu-item bg-teal" onclick="window.navTo('secReq')"><div class="menu-icon">👤</div><div class="menu-text">রিকোয়েস্ট</div></div>
+                <div class="menu-item bg-black" onclick="window.navTo('secSettings')"><div class="menu-icon">⚙️</div><div class="menu-text">সেটিংস</div></div>
+                <div class="menu-item bg-red" onclick="window.navTo('secRate')"><div class="menu-icon">🔧</div><div class="menu-text">রেট</div></div>
+            </div>
+        </div>
+
+        <div id="secProduction" class="section-container hidden">
+            <div class="sec-header"><h3 id="t_secProduction">প্রোডাকশন</h3> <button class="back-btn" onclick="window.goBack()">⬅ Back</button></div>
+            <div class="card">
+                <label>তারিখ</label><input type="date" id="npDate" class="app-input">
+                <label>কর্মী সিলেক্ট করুন:</label><div class="worker-select-grid" id="npWorkers"></div>
+                <div style="display:flex; gap:10px; margin-top:10px;"><input type="number" id="npS" class="app-input" placeholder="Single Qty"><input type="number" id="npD" class="app-input" placeholder="Double Qty"></div>
+                <div style="display:flex; gap:10px; margin-top:5px;"><input type="number" id="npRateS" class="app-input" placeholder="S Rate"><input type="number" id="npRateD" class="app-input" placeholder="D Rate"></div>
+                <button class="action-btn bg-green" onclick="window.saveBoardWork()">রিপোর্ট সেভ করুন</button>
+            </div>
+            <div class="card" style="overflow-x:auto;"><table class="data-table" id="boardTable"></table></div>
+        </div>
+
+        <div id="secWork" class="section-container hidden">
+            <div class="sec-header"><h3 id="t_secWork">কাজের এন্ট্রি</h3> <button class="back-btn" onclick="window.goBack()">⬅ Back</button></div>
+            <div class="card">
+                <label>তারিখ</label><input type="date" id="pDate" class="app-input">
+                <label>কর্মী সিলেক্ট করুন:</label><div class="worker-select-grid" id="pWorkers"></div>
+                <div style="display:flex; gap:10px; margin-top:10px;"><input type="number" id="sQty" class="app-input" placeholder="Single Qty"><input type="number" id="dQty" class="app-input" placeholder="Double Qty"></div>
+                <button class="action-btn bg-pink" onclick="window.saveUserRateWork()">সেভ করুন</button>
+            </div>
+            <div class="card" style="overflow-x:auto;"><table class="data-table" id="userWorkTable"></table></div>
+        </div>
+
+        <div id="secNasta" class="section-container hidden">
+            <div class="sec-header"><h3 id="t_secNasta">নাস্তা খরচ</h3> <button class="back-btn" onclick="window.goBack()">⬅ Back</button></div>
+            <div class="card">
+                <input type="date" id="nDate" class="app-input">
+                <input type="number" id="nAmount" class="app-input" placeholder="টাকার পরিমাণ">
+                <input type="text" id="nNote" class="app-input" placeholder="বিবরণ" style="margin-top:5px;">
+                <label style="margin-top:10px; display:block;">যাদের খরচ হয়েছে:</label><div class="worker-select-grid" id="nWorkers"></div>
+                <button class="action-btn bg-slate" onclick="window.saveMoney('nasta')">সেভ করুন</button>
+            </div>
+            <div class="card" style="overflow-x:auto;"><table class="data-table" id="nastaTable"></table></div>
+        </div>
+
+        <div id="secLoan" class="section-container hidden">
+            <div class="sec-header"><h3 id="t_secLoan">পেমেন্ট / লোন</h3> <button class="back-btn" onclick="window.goBack()">⬅ Back</button></div>
+            <div class="card">
+                <input type="date" id="lDate" class="app-input">
+                <input type="number" id="lAmount" class="app-input" placeholder="টাকার পরিমাণ">
+                <input type="text" id="lNote" class="app-input" placeholder="নোট" style="margin-top:5px;">
+                <label style="margin-top:10px; display:block;">যাকে দেওয়া হলো:</label><div class="worker-select-grid" id="lWorkers"></div>
+                <button class="action-btn bg-purple" onclick="window.saveMoney('loan')">টাকা প্রদান করুন</button>
+            </div>
+            <div class="card" style="overflow-x:auto;"><table class="data-table" id="loanTable"></table></div>
+        </div>
+
+        <div id="secCompany" class="section-container hidden">
+            <div class="sec-header"><h3 id="t_secCompany">কোম্পানি রিপোর্ট</h3> <button class="back-btn" onclick="window.goBack()">⬅ Back</button></div>
+            <div class="card">
+                <label>তারিখ</label><input type="date" id="cDate" class="app-input">
+                <label>ধরন (Type)</label><select id="cType" class="app-input"><option value="in">টাকা নেওয়া (Income)</option><option value="out">টাকা দেওয়া (Expense/Due)</option></select>
+                <input type="number" id="cAmount" class="app-input" placeholder="টাকার পরিমাণ">
+                <input type="text" id="cNote" class="app-input" placeholder="নোট / বিবরণ">
+                <button class="action-btn bg-orange" onclick="window.saveCompanyData()">সেভ করুন</button>
+            </div>
+            <div style="background:#dcfce7; padding:10px; border-radius:10px; margin-bottom:10px;"><h4 style="margin:0; text-align:center; color:green;">জমা / নেওয়া রিপোর্ট</h4><div style="overflow-x:auto;"><table class="data-table" id="compInTable"></table></div></div>
+            <div style="background:#fee2e2; padding:10px; border-radius:10px;"><h4 style="margin:0; text-align:center; color:red;">খরচ / পাওনা রিপোর্ট</h4><div style="overflow-x:auto;"><table class="data-table" id="compOutTable"></table></div></div>
+        </div>
+
+        <div id="secResult" class="section-container hidden">
+            <div class="sec-header"><h3>📊 ফলাফল</h3> <button class="back-btn" onclick="window.goBack()">⬅ Back</button></div>
+            <div class="card" style="overflow-x:auto;"><table class="data-table"><thead><tr><th>নাম</th><th>কাজ</th><th>নেওয়া</th><th>পাওনা</th></tr></thead><tbody id="finalBalanceBody"></tbody></table></div>
+        </div>
+
+        <div id="secReq" class="section-container hidden">
+            <div class="sec-header"><h3>🔔 পেন্ডিং রিকোয়েস্ট</h3> <button class="back-btn" onclick="window.goBack()">⬅ Back</button></div>
+            <div class="card"><table class="data-table"><tbody id="reqList"></tbody></table></div>
+        </div>
+
+        <div id="secSettings" class="section-container hidden">
+            <div class="sec-header"><h3>⚙️ সেটিংস</h3> <button class="back-btn" onclick="window.goBack()">⬅ Back</button></div>
+            <div class="card">
+                <h4>সেকশন নাম পরিবর্তন</h4>
+                <input type="text" id="rn_secProduction" class="app-input"><input type="text" id="rn_secWork" class="app-input"><input type="text" id="rn_secNasta" class="app-input"><input type="text" id="rn_secLoan" class="app-input"><input type="text" id="rn_secCompany" class="app-input">
+                <button class="action-btn bg-black" onclick="window.saveSectionNames()">নাম সেভ করুন</button>
+            </div>
+        </div>
+
+        <div id="secRate" class="section-container hidden">
+            <div class="sec-header"><h3>🔧 রেট সেটিংস</h3> <button class="back-btn" onclick="window.goBack()">⬅ Back</button></div>
+            <div class="card">
+                <div style="display:flex; gap:10px; margin-bottom:10px;"><input type="text" id="newWorkerName" class="app-input" placeholder="নতুন কর্মীর নাম" style="margin:0;"><button class="action-btn bg-black" style="margin:0; width:auto;" onclick="window.addWorker()">ADD</button></div>
+                <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>নাম</th><th>S Rate</th><th>D Rate</th><th>Action</th></tr></thead><tbody id="settingsTable"></tbody></table></div>
+            </div>
+        </div>
+
+        <div class="bottom-bar"><button class="support-btn" onclick="window.openChat('admin')"><i class="fas fa-headset"></i> সাপোর্ট / চ্যাট</button></div>
+    </div>
+
+    <div id="userDashboard" class="hidden" style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+        <div class="user-header">
+            <div style="display:flex; align-items:center;">
+                <div class="user-avatar" id="uAvatarBox"><img id="uImg" style="width:100%; height:100%; object-fit:cover;" src="https://cdn-icons-png.flaticon.com/512/149/149071.png"></div>
+                <div><h2 id="uNameDisp" style="margin:0; font-size:18px;">User</h2></div>
+            </div>
+            <input type="file" id="uPicUpload" accept="image/*" onchange="window.uploadPic(this)" style="display:none;">
+            <label for="uPicUpload" style="font-size:20px; cursor:pointer; margin-right:15px;">📷</label>
+            <div class="logout-btn-styled" onclick="window.confirmLogout()">LOGOUT</div>
+        </div>
+
+        <div class="scroll-content">
+            <div class="big-clock-container">
+                <div id="digitalTime" class="b-time">--:--</div><div id="digitalDate" class="b-date">...</div>
+            </div>
+            <div class="user-stats-layout">
+                <div class="stat-box-big"><span class="u-lbl">আমার মোট পাওনা</span><span class="u-val"><span id="uBal">0</span> ৳</span></div>
+                <div class="stat-row-split">
+                    <div class="stat-box-small" style="background:#5c8a3c;"><span class="u-lbl">মোট কাজ</span><span class="u-val"><span id="uTotWork">0</span> ৳</span></div>
+                    <div class="stat-box-small" style="background:#4a5c70;"><span class="u-lbl">মোট নেওয়া</span><span class="u-val"><span id="uTotTaken">0</span> ৳</span></div>
+                </div>
+            </div>
+            <div class="menu-grid" style="margin-top: 20px;">
+                <div class="menu-item bg-green" onclick="window.openUserReport('boardWork')"><div class="menu-icon">🏭</div><div class="menu-text">প্রোডাকশন</div></div>
+                <div class="menu-item bg-pink" onclick="window.openUserReport('work')"><div class="menu-icon">💰</div><div class="menu-text">কাজ</div></div>
+                <div class="menu-item bg-slate" onclick="window.openUserReport('nasta')"><div class="menu-icon">🍵</div><div class="menu-text">নাস্তা</div></div>
+                <div class="menu-item bg-blue-dark" onclick="window.openUserReport('payment')"><div class="menu-icon">💸</div><div class="menu-text">পেমেন্ট/লোন</div></div>
+            </div>
+        </div>
+        <div class="bottom-bar"><button class="support-btn" onclick="window.openChat('user')"><i class="fas fa-comments"></i> সাপোর্ট / চ্যাট</button></div>
+    </div>
+
+    <div id="reportModal" class="hidden" style="position: absolute; inset:0; background:rgba(0,0,0,0.8); z-index:999; display:flex; align-items:flex-end;">
+        <div style="background:white; width:100%; height:80%; border-radius:20px 20px 0 0; padding:20px; box-sizing:border-box; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px;"><h3 id="repTitle" style="margin:0;">রিপোর্ট</h3><button onclick="window.closeModal()" style="background:red; color:white; border:none; padding:5px 15px; border-radius:15px;">Close</button></div>
+            <div id="repContent" style="overflow-y:auto; flex:1;"></div>
+        </div>
+    </div>
+    <div id="chatModal" class="hidden" style="position: absolute; inset:0; background:white; z-index:1000; display:flex; flex-direction:column;">
+        <div class="user-header" style="padding:10px; background:#00b894;"><h3 style="margin:0;">💬 Support Chat</h3><button onclick="window.closeChat()" style="margin-left:auto; background:red; border:none; color:white; padding:5px 15px; border-radius:5px;">Close</button></div>
+        <div class="chat-container">
+            <div id="chatBody" class="chat-body"></div>
+            <div class="chat-footer"><input type="text" id="chatInput" class="chat-input" placeholder="মেসেজ লিখুন..."><button onclick="window.sendMsg()" class="chat-send">➤</button></div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, update, remove, child } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+    // --- Config ---
+  const firebaseConfig = {
+        apiKey: "AIzaSyDAlz5keXnlfgWyjsguKIDABE78VXc5_H4",
+        authDomain: "mamun-hisab-app.firebaseapp.com",
+        databaseURL: "https://mamun-hisab-app-default-rtdb.firebaseio.com", 
+        projectId: "mamun-hisab-app",
+        storageBucket: "mamun-hisab-app.firebasestorage.app",
+        messagingSenderId: "609743335075",
+        appId: "1:609743335075:web:4cec52d40e17d88fd4d916"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // --- State Variables (Synced from DB) ---
+    let workers = [];
+    let rates = {};
+    let accounts = {};
+    let histories = { boardWork: {}, userWork: {}, nasta: {}, loan: {}, company: {} };
+    let approvedUsers = {};
+    let pendingRequests = {};
+    let chatMsgs = {};
+    let sectionNames = { secProduction: 'প্রোডাকশন', secWork: 'কাজ', secNasta: 'নাস্তা', secLoan: 'পেমেন্ট/লোন', secCompany: 'কোম্পানি রিপোর্ট' };
+    
+    let userNow = "";
+    let chatRole = "";
+    const today = new Date().toISOString().split('T')[0];
+
+    // --- Initial Load Listener ---
+    const dbRef = ref(db);
+    
+    // Listen to entire DB root (Simple for small apps)
+    onValue(dbRef, (snapshot) => {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        const data = snapshot.val() || {};
+        
+        workers = data.workers || [];
+        rates = data.rates || {};
+        accounts = data.accounts || {};
+        histories = data.histories || { boardWork: {}, userWork: {}, nasta: {}, loan: {}, company: {} };
+        approvedUsers = data.approvedUsers || {};
+        pendingRequests = data.pendingRequests || {};
+        chatMsgs = data.chatMsgs || {};
+        if(data.sectionNames) sectionNames = data.sectionNames;
+
+        renderAdminAll();
+        applySectionNames();
+        if(userNow) renderUserPanel();
+        if(!document.getElementById('chatModal').classList.contains('hidden')) renderMessages();
+    });
+
+    // --- Init UI ---
+    ['pDate', 'npDate', 'nDate', 'lDate', 'cDate'].forEach(id => { let el = document.getElementById(id); if(el) el.value = today; });
+    setInterval(() => {
+        const now = new Date();
+        document.getElementById('digitalTime').innerText = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute:'2-digit' });
+        document.getElementById('digitalDate').innerText = now.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' });
+    }, 1000);
+
+    // --- Auth Functions ---
+    window.toggleForm = (t) => {
+        document.getElementById('loginForm').classList.toggle('hidden', t === 'reg');
+        document.getElementById('regForm').classList.toggle('hidden', t === 'login');
+    };
+
+    window.handleReg = () => {
+        let n = document.getElementById('rName').value.trim();
+        let m = document.getElementById('rMob').value.trim();
+        let p = document.getElementById('rPass').value;
+        if(!n || !m || !p) return alert("Fill all fields");
+        push(ref(db, 'pendingRequests'), {name: n, mob: m, pass: p});
+        alert("Request Sent!"); window.toggleForm('login');
+    };
+
+    window.handleLogin = () => {
+        let m = document.getElementById('lMob').value.trim();
+        let p = document.getElementById('lPass').value;
+        if(m === '4444' && p === 'mmmm') {
+            document.getElementById('authPage').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+        } else {
+            // Check approved users
+            let userFound = Object.values(approvedUsers).find(u => u.mob === m && u.pass === p);
+            if(userFound) {
+                userNow = userFound.name;
+                document.getElementById('authPage').classList.add('hidden');
+                document.getElementById('userDashboard').classList.remove('hidden');
+                renderUserPanel();
+            } else { alert("ভুল তথ্য বা অ্যাকাউন্ট অ্যাপ্রুভ হয়নি।"); }
+        }
+    };
+    
+    window.confirmLogout = () => location.reload();
+
+    // --- Admin Logic ---
+    window.navTo = (id) => {
+        document.querySelector('#adminPanel .scroll-content').classList.add('hidden');
+        document.querySelectorAll('.section-container').forEach(el => el.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    };
+    window.goBack = () => {
+        document.querySelectorAll('.section-container').forEach(el => el.classList.add('hidden'));
+        document.querySelector('#adminPanel .scroll-content').classList.remove('hidden');
+    };
+
+    window.saveSectionNames = () => {
+        update(ref(db, 'sectionNames'), {
+            secProduction: document.getElementById('rn_secProduction').value,
+            secWork: document.getElementById('rn_secWork').value,
+            secNasta: document.getElementById('rn_secNasta').value,
+            secLoan: document.getElementById('rn_secLoan').value,
+            secCompany: document.getElementById('rn_secCompany').value
+        });
+        alert("Saved!");
+    };
+
+    function applySectionNames() {
+        ['secProduction','secWork','secNasta','secLoan','secCompany'].forEach(k => {
+            if(document.getElementById('lbl_'+k)) document.getElementById('lbl_'+k).innerText = sectionNames[k];
+            if(document.getElementById('t_'+k)) document.getElementById('t_'+k).innerText = sectionNames[k];
+            if(document.getElementById('rn_'+k)) document.getElementById('rn_'+k).value = sectionNames[k];
+        });
+    }
+
+    // --- Worker Management ---
+    window.addWorker = () => {
+        let n = document.getElementById('newWorkerName').value.trim();
+        if(n && !workers.includes(n)) {
+            let newWorkers = [...workers, n];
+            update(ref(db), { workers: newWorkers });
+            update(ref(db, `rates/${n}`), {s:0, d:0});
+            document.getElementById('newWorkerName').value='';
+        }
+    };
+    
+    window.delWorker = (n) => {
+        if(confirm("Delete "+n+"?")) {
+            let newWorkers = workers.filter(w=>w!==n);
+            set(ref(db, 'workers'), newWorkers);
+            remove(ref(db, `rates/${n}`));
+        }
+    };
+
+    window.setRate = (w, k, v) => {
+        update(ref(db, `rates/${w}`), { [k]: parseFloat(v) });
+    };
+
+    // --- Action Saving ---
+    window.saveBoardWork = () => {
+        let selected = Array.from(document.querySelectorAll('#npWorkers .selected')).map(el => el.innerText);
+        let s = parseInt(document.getElementById('npS').value || 0);
+        let d = parseInt(document.getElementById('npD').value || 0);
+        let rS = parseFloat(document.getElementById('npRateS').value || 0);
+        let rD = parseFloat(document.getElementById('npRateD').value || 0);
+        if(selected.length === 0) return alert("Select Workers");
+        
+        let tk = (s*rS) + (d*rD);
+        push(ref(db, 'histories/boardWork'), {
+            date: document.getElementById('npDate').value,
+            names: selected, s, d, totalTk: tk, timestamp: Date.now()
+        });
+        alert("Saved!"); document.querySelectorAll('.selected').forEach(e=>e.classList.remove('selected'));
+    };
+
+    window.saveUserRateWork = () => {
+        let selected = Array.from(document.querySelectorAll('#pWorkers .selected')).map(el => el.innerText);
+        let s = parseInt(document.getElementById('sQty').value || 0);
+        let d = parseInt(document.getElementById('dQty').value || 0);
+        if(!selected.length) return alert("Select Workers");
+
+        let updates = {};
+        let details = [];
+        let grpTotal = 0;
+        
+        selected.forEach(w => {
+            let bill = (s * (rates[w]?.s||0)) + (d * (rates[w]?.d||0));
+            grpTotal += bill;
+            details.push({name:w, bill:bill});
+            // Update Account locally then push
+            let curBill = (accounts[w]?.bill || 0) + bill;
+            updates[`accounts/${w}/bill`] = curBill;
+        });
+
+        // Push History
+        let newKey = push(ref(db, 'histories/userWork')).key;
+        updates[`histories/userWork/${newKey}`] = {
+            date: document.getElementById('pDate').value,
+            names: selected, s, d, totalTk: grpTotal, details, timestamp: Date.now()
+        };
+        
+        update(ref(db), updates);
+        alert("Saved!"); document.querySelectorAll('.selected').forEach(e=>e.classList.remove('selected'));
+    };
+
+    window.saveMoney = (type) => {
+        let idP = type==='nasta'?'nWorkers':'lWorkers';
+        let idA = type==='nasta'?'nAmount':'lAmount';
+        let idD = type==='nasta'?'nDate':'lDate';
+        let idN = type==='nasta'?'nNote':'lNote';
+        
+        let selected = Array.from(document.querySelectorAll(`#${idP} .selected`)).map(e=>e.innerText);
+        let amt = parseFloat(document.getElementById(idA).value||0);
+        
+        if(!selected.length || amt<=0) return alert("Invalid Input");
+        let perHead = amt/selected.length;
+        
+        let updates = {};
+        selected.forEach(w => {
+            let curCost = (accounts[w]?.cost || 0) + perHead;
+            updates[`accounts/${w}/cost`] = curCost;
+        });
+        
+        let newKey = push(ref(db, `histories/${type}`)).key;
+        updates[`histories/${type}/${newKey}`] = {
+            date: document.getElementById(idD).value,
+            names: selected, amount: amt, perHead, 
+            note: document.getElementById(idN).value, timestamp: Date.now()
+        };
+        
+        update(ref(db), updates);
+        document.getElementById(idA).value=''; document.getElementById(idN).value='';
+        document.querySelectorAll('.selected').forEach(e=>e.classList.remove('selected'));
+        alert("Saved!");
+    };
+
+    window.saveCompanyData = () => {
+        let amount = parseFloat(document.getElementById('cAmount').value || 0);
+        if(!amount) return alert("Amount required");
+        push(ref(db, 'histories/company'), {
+            date: document.getElementById('cDate').value,
+            type: document.getElementById('cType').value,
+            amount: amount,
+            note: document.getElementById('cNote').value,
+            timestamp: Date.now()
+        });
+        document.getElementById('cAmount').value=''; document.getElementById('cNote').value='';
+        alert("Saved!");
+    };
+
+    // --- Deletion Logic (Undo Balance) ---
+    window.delItem = (type, key) => {
+        if(!confirm("Delete? This will revert balance.")) return;
+        let item = histories[type][key];
+        let updates = {};
+        
+        if(type === 'userWork') {
+            item.details.forEach(d => {
+                let cur = accounts[d.name]?.bill || 0;
+                updates[`accounts/${d.name}/bill`] = cur - d.bill;
+            });
+        } else if (type === 'nasta' || type === 'loan') {
+            item.names.forEach(n => {
+                let cur = accounts[n]?.cost || 0;
+                updates[`accounts/${n}/cost`] = cur - item.perHead;
+            });
+        }
+        updates[`histories/${type}/${key}`] = null; // Delete history
+        update(ref(db), updates);
+    };
+
+    window.delCompanyItem = (key) => {
+        if(confirm("Delete?")) remove(ref(db, `histories/company/${key}`));
+    };
+
+    // --- Admin Rendering ---
+    function renderAdminAll() {
+        // Workers Chips
+        let html = workers.map(w => `<div class="w-chip" onclick="this.classList.toggle('selected')">${w}</div>`).join('');
+        ['pWorkers', 'nWorkers', 'lWorkers', 'npWorkers'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).innerHTML = html; });
+
+        // Tables (Sort by reverse timestamp/keys)
+        const sortKeys = (obj) => Object.keys(obj || {}).reverse();
+        
+        // Board Work
+        let hB = sortKeys(histories.boardWork).map(k => {
+            let h = histories.boardWork[k];
+            return `<tr><td>${h.date}</td><td><small>${h.names.join(', ')}</small></td><td>${h.totalTk}</td><td><button class="del-btn" onclick="window.delItem('boardWork','${k}')">X</button></td></tr>`;
+        }).join('');
+        document.getElementById('boardTable').innerHTML = `<thead><tr><th>Date</th><th>Name</th><th>Money</th><th>X</th></tr></thead><tbody>${hB}</tbody>`;
+
+        // User Work
+        let hU = sortKeys(histories.userWork).map(k => {
+            let h = histories.userWork[k];
+            return `<tr><td>${h.date}</td><td><small>${h.names.join(',')}</small></td><td>${h.totalTk}</td><td><button class="del-btn" onclick="window.delItem('userWork','${k}')">X</button></td></tr>`;
+        }).join('');
+        document.getElementById('userWorkTable').innerHTML = `<thead><tr><th>Date</th><th>Names</th><th>Tk</th><th>X</th></tr></thead><tbody>${hU}</tbody>`;
+
+        // Cost Tables
+        ['nasta', 'loan'].forEach(type => {
+            let hC = sortKeys(histories[type]).map(k => {
+                let h = histories[type][k];
+                return `<tr><td>${h.date}</td><td><small>${h.names.join(',')}</small></td><td>${h.amount}</td><td><button class="del-btn" onclick="window.delItem('${type}','${k}')">X</button></td></tr>`;
+            }).join('');
+            document.getElementById(type+'Table').innerHTML = `<thead><tr><th>Date</th><th>For</th><th>Tk</th><th>X</th></tr></thead><tbody>${hC}</tbody>`;
+        });
+
+        // Company
+        let inH = "", outH = "";
+        sortKeys(histories.company).forEach(k => {
+            let h = histories.company[k];
+            let row = `<tr><td>${h.date}</td><td>${h.amount}</td><td>${h.note}</td><td><button class="del-btn" onclick="window.delCompanyItem('${k}')">X</button></td></tr>`;
+            if(h.type === 'in') inH += row; else outH += row;
+        });
+        document.getElementById('compInTable').innerHTML = `<thead><tr><th>Date</th><th>Tk</th><th>Note</th><th>X</th></tr></thead><tbody>${inH}</tbody>`;
+        document.getElementById('compOutTable').innerHTML = `<thead><tr><th>Date</th><th>Tk</th><th>Note</th><th>X</th></tr></thead><tbody>${outH}</tbody>`;
+
+        // Final Balance & Stats
+        let totWork=0, totTaken=0;
+        let balHtml = workers.map(w => {
+            let a = accounts[w] || {bill:0, cost:0};
+            totWork += a.bill; totTaken += a.cost;
+            return `<tr><td>${w}</td><td>${a.bill.toFixed(0)}</td><td>${a.cost.toFixed(0)}</td><td style="font-weight:bold">${(a.bill-a.cost).toFixed(0)}</td></tr>`;
+        }).join('');
+        document.getElementById('finalBalanceBody').innerHTML = balHtml;
+        document.getElementById('admTotWork').innerText = totWork.toFixed(0);
+        document.getElementById('admTotTaken').innerText = totTaken.toFixed(0);
+        document.getElementById('admTotDue').innerText = (totWork - totTaken).toFixed(0);
+
+        // Requests
+        document.getElementById('reqList').innerHTML = Object.keys(pendingRequests).map(k => {
+            let r = pendingRequests[k];
+            return `<tr><td>${r.name} (${r.mob})</td><td><button onclick="window.approveReq('${k}')">OK</button></td></tr>`;
+        }).join('');
+
+        // Settings (Rates)
+        document.getElementById('settingsTable').innerHTML = workers.map(w => `
+            <tr><td>${w}</td>
+            <td><input style="width:50px" type="number" value="${rates[w]?.s||0}" onchange="window.setRate('${w}','s',this.value)"></td>
+            <td><input style="width:50px" type="number" value="${rates[w]?.d||0}" onchange="window.setRate('${w}','d',this.value)"></td>
+            <td><button class="del-btn" onclick="window.delWorker('${w}')">Del</button></td></tr>
+        `).join('');
+    }
+
+    window.approveReq = (key) => {
+        let req = pendingRequests[key];
+        let updates = {};
+        
+        // Add to approved
+        let uKey = push(ref(db, 'approvedUsers')).key;
+        updates[`approvedUsers/${uKey}`] = req;
+        updates[`pendingRequests/${key}`] = null;
+        
+        // Add to workers if not exists
+        if(!workers.includes(req.name)) {
+            updates['workers'] = [...workers, req.name];
+            updates[`rates/${req.name}`] = {s:0, d:0};
+        }
+        update(ref(db), updates);
+    };
+
+    // --- User Panel ---
+    function renderUserPanel() {
+        document.getElementById('uNameDisp').innerText = userNow;
+        let a = accounts[userNow] || {bill:0, cost:0};
+        document.getElementById('uTotWork').innerText = a.bill.toFixed(0);
+        document.getElementById('uTotTaken').innerText = a.cost.toFixed(0);
+        document.getElementById('uBal').innerText = (a.bill - a.cost).toFixed(0);
+        // Images handled by LocalStorage for now to save DB bandwidth
+        let p = localStorage.getItem('userPic_'+userNow);
+        if(p) document.getElementById('uImg').src = p;
+    }
+    window.uploadPic = (i) => {
+        if(i.files[0]) {
+            let r = new FileReader();
+            r.onload = e => { 
+                document.getElementById('uImg').src=e.target.result; 
+                localStorage.setItem('userPic_'+userNow, e.target.result); 
+            };
+            r.readAsDataURL(i.files[0]);
+        }
+    };
+
+    window.openUserReport = (type) => {
+        let html = "", tot=0;
+        const revKeys = (o) => Object.keys(o||{}).reverse();
+        
+        if (type === 'boardWork') {
+            html = `<table class="data-table"><thead><tr><th>Date</th><th>Names</th><th>S/D</th><th>Tk</th></tr></thead><tbody>`;
+            revKeys(histories.boardWork).forEach(k => {
+                let h = histories.boardWork[k];
+                html += `<tr><td>${h.date}</td><td><small>${h.names.join(',')}</small></td><td>S:${h.s}/D:${h.d}</td><td>${h.totalTk}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            document.getElementById('repTitle').innerText = "প্রোডাকশন রিপোর্ট";
+        } else if(type==='work') {
+            html=`<table class="data-table"><thead><tr><th>Date</th><th>S/D</th><th>Tk</th></tr></thead><tbody>`;
+            revKeys(histories.userWork).forEach(k => {
+                let h = histories.userWork[k];
+                if(h.names.includes(userNow)) {
+                    let my = h.details.find(d=>d.name===userNow)?.bill||0; tot+=my; 
+                    html+=`<tr><td>${h.date}</td><td>${h.s}/${h.d}</td><td>${my}</td></tr>`;
+                }
+            });
+            html += `</tbody></table><h4>Total: ${tot.toFixed(0)}</h4>`;
+            document.getElementById('repTitle').innerText = "কাজের রিপোর্ট";
+        } else if(type==='nasta' || type==='payment') { 
+             let key = type==='nasta'?'nasta':'loan';
+             html=`<table class="data-table"><thead><tr><th>Date</th><th>Tk (Note)</th></tr></thead><tbody>`;
+             revKeys(histories[key]).forEach(k => {
+                 let h = histories[key][k];
+                 if(h.names.includes(userNow)) {
+                    tot+=h.perHead; html+=`<tr><td>${h.date}</td><td>${h.perHead.toFixed(1)} (${h.note})</td></tr>`;
+                 }
+             });
+             html += `</tbody></table><h4>Total: ${tot.toFixed(1)}</h4>`;
+             document.getElementById('repTitle').innerText = (type==='nasta'?"নাস্তা":"পেমেন্ট")+" রিপোর্ট";
+        }
+        document.getElementById('repContent').innerHTML = html;
+        document.getElementById('reportModal').classList.remove('hidden');
+    };
+    window.closeModal = () => document.getElementById('reportModal').classList.add('hidden');
+
+    // --- Chat System ---
+    window.openChat = (role) => {
+        chatRole = role;
+        document.getElementById('chatModal').classList.remove('hidden');
+        renderMessages();
+    };
+    window.closeChat = () => document.getElementById('chatModal').classList.add('hidden');
+    
+    window.sendMsg = () => {
+        let txt = document.getElementById('chatInput').value.trim();
+        if(!txt) return;
+        push(ref(db, 'chatMsgs'), {
+            role: chatRole,
+            text: txt,
+            time: new Date().toLocaleTimeString(),
+            senderName: chatRole === 'admin' ? 'Admin' : userNow,
+            timestamp: Date.now()
+        });
+        document.getElementById('chatInput').value = '';
+    };
+
+    function renderMessages() {
+        let html = '';
+        let keys = Object.keys(chatMsgs || {}).sort((a,b) => (chatMsgs[a].timestamp || 0) - (chatMsgs[b].timestamp || 0));
+        keys.forEach(k => {
+            let m = chatMsgs[k];
+            let type = (m.role === chatRole) ? 'msg-out' : 'msg-in';
+            html += `<div class="msg-bubble ${type}"><strong>${m.senderName}</strong><br>${m.text}<span class="msg-meta">${m.time}</span></div>`;
+        });
+        let body = document.getElementById('chatBody');
+        body.innerHTML = html;
+        body.scrollTop = body.scrollHeight;
+    }
+</script>
+</body>
+</html>
